@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import {
   Camera,
+  Download,
   Globe,
   MessageCircle,
+  Play,
   Share2,
   Star,
   UserPlus,
-  Download,
 } from 'lucide-react';
 import { BRAND } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
@@ -59,7 +60,7 @@ function downloadDemoVCard() {
 
 export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState<number>(1);
-  const { showToast } = useStore();
+  const { showToast, navigate } = useStore();
 
   const handleSaveContact = () => {
     downloadDemoVCard();
@@ -300,6 +301,49 @@ export function HowItWorksSection() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Review & Tap Demo Video Showcase */}
+        <div className="rounded-xl bg-surface-container-low border border-outline-variant hover:border-champagne-gold/50 transition-colors duration-300 p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary uppercase">
+                <Play className="w-3.5 h-3.5 fill-primary" aria-hidden="true" />
+                <span>WATCH IN ACTION • HOW REVIEWS WORK</span>
+              </span>
+              <h3 className="font-headline text-headline-md text-on-surface text-balance">
+                One tap from counter to 5-star review.
+              </h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                See how customers tap or scan your QuickTap stand to open Google
+                Reviews, Instagram, WhatsApp, or payments instantly — no app needed.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('home', 'products')}
+              className="shrink-0 inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition-all duration-state-change"
+            >
+              Shop Review Stands
+            </button>
+          </div>
+
+          <div className="relative rounded-lg overflow-hidden border border-outline-variant bg-obsidian aspect-video">
+            <video
+              src={`${import.meta.env.BASE_URL}videos/review-demo.mp4`}
+              poster={`${import.meta.env.BASE_URL}videos/review-demo-poster.jpg`}
+              controls
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Demo video showing how QuickTap NFC review stands work"
+              className="w-full h-full object-cover"
+            >
+              Your browser does not support embedded video playback.
+            </video>
           </div>
         </div>
       </div>

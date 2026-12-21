@@ -110,7 +110,7 @@ function ProductCard({ product }: { product: Product }) {
 }
 
 export function ProductCatalogueSection() {
-  const [activeTab, setActiveTab] = useState<CollectionTab>('business');
+  const { activeCollection: activeTab, setActiveCollection: setActiveTab } = useStore();
 
   const items = PRODUCTS.filter((p) => p.collection === activeTab);
 

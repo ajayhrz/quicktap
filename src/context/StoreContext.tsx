@@ -21,6 +21,7 @@ import type {
   CardElementId,
   CardSide,
   CartItem,
+  CollectionTab,
   CustomisationDetails,
   ElementTransform,
   SingleChannel,
@@ -71,6 +72,8 @@ interface AddItemInput {
 interface StoreContextValue {
   route: AppRoute;
   navigate: (route: AppRoute, sectionId?: string) => void;
+  activeCollection: CollectionTab;
+  setActiveCollection: (tab: CollectionTab) => void;
   cart: CartItem[];
   totalItems: number;
   subtotal: number;
@@ -150,6 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [enquiryPreset, setEnquiryPreset] = useState('Single Order');
+  const [activeCollection, setActiveCollection] = useState<CollectionTab>('business');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
@@ -509,6 +513,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value: StoreContextValue = {
     route,
     navigate,
+    activeCollection,
+    setActiveCollection,
     cart,
     totalItems,
     subtotal,

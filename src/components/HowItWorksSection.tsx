@@ -60,7 +60,12 @@ function downloadDemoVCard() {
 
 export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState<number>(1);
-  const { showToast, navigate } = useStore();
+  const { showToast, navigate, setActiveCollection } = useStore();
+
+  const openCollection = (tab: 'business' | 'visiting' | 'stands') => {
+    setActiveCollection(tab);
+    navigate('home', 'products');
+  };
 
   const handleSaveContact = () => {
     downloadDemoVCard();
@@ -304,46 +309,100 @@ export function HowItWorksSection() {
           </div>
         </div>
 
-        {/* Review & Tap Demo Video Showcase */}
-        <div className="rounded-xl bg-surface-container-low border border-outline-variant hover:border-champagne-gold/50 transition-colors duration-300 p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-            <div className="flex flex-col gap-gutter-xs max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary uppercase">
-                <Play className="w-3.5 h-3.5 fill-primary" aria-hidden="true" />
-                <span>WATCH IN ACTION • HOW REVIEWS WORK</span>
-              </span>
-              <h3 className="font-headline text-headline-md text-on-surface text-balance">
-                One tap from counter to 5-star review.
-              </h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                See how customers tap or scan your QuickTap stand to open Google
-                Reviews, Instagram, WhatsApp, or payments instantly — no app needed.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('home', 'products')}
-              className="shrink-0 inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition-all duration-state-change"
-            >
-              Shop Review Stands
-            </button>
+        {/* Dual Silent Demo Videos Showcase */}
+        <div className="flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-primary uppercase">
+              <Play className="w-3.5 h-3.5 fill-primary" aria-hidden="true" />
+              <span>WATCH IN ACTION • SILENT DEMOS</span>
+            </span>
+            <h3 className="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance">
+              See QuickTap in the real world.
+            </h3>
           </div>
 
-          <div className="relative rounded-lg overflow-hidden border border-outline-variant bg-obsidian aspect-video">
-            <video
-              src={`${import.meta.env.BASE_URL}videos/review-demo.mp4`}
-              poster={`${import.meta.env.BASE_URL}videos/review-demo-poster.jpg`}
-              controls
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-label="Demo video showing how QuickTap NFC review stands work"
-              className="w-full h-full object-cover"
-            >
-              Your browser does not support embedded video playback.
-            </video>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+            {/* Video 1: Smart Visiting Card Sharing */}
+            <article className="h-full rounded-xl bg-surface-container-low border border-outline-variant hover:border-champagne-gold/50 transition-colors duration-300 p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="relative rounded-lg overflow-hidden border border-outline-variant bg-obsidian aspect-video">
+                  <video
+                    src={`${import.meta.env.BASE_URL}videos/card-share-demo.mp4`}
+                    poster={`${import.meta.env.BASE_URL}videos/card-share-poster.jpg`}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label="Demo video showing how to share a QuickTap smart NFC business card"
+                    className="w-full h-full object-cover"
+                  >
+                    Your browser does not support embedded video playback.
+                  </video>
+                </div>
+                <div className="flex flex-col gap-1 pt-1">
+                  <span className="font-mono text-[11px] text-primary uppercase">
+                    01 • SMART VISITING CARD
+                  </span>
+                  <h4 className="font-headline text-headline-sm text-on-surface">
+                    Share your business card in one tap.
+                  </h4>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Tap your card to any smartphone to share contact details, role,
+                    and social links instantly — no app required.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCollection('visiting')}
+                className="self-start inline-flex items-center justify-center rounded-full bg-surface-container text-on-surface border border-outline-variant px-5 py-2 font-label text-label-md hover:bg-primary hover:text-on-primary hover:border-primary transition-colors duration-state-change"
+              >
+                Shop Smart Cards
+              </button>
+            </article>
+
+            {/* Video 2: Review Stand Demo */}
+            <article className="h-full rounded-xl bg-surface-container-low border border-outline-variant hover:border-champagne-gold/50 transition-colors duration-300 p-gutter-md flex flex-col justify-between gap-gutter-md">
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="relative rounded-lg overflow-hidden border border-outline-variant bg-obsidian aspect-video">
+                  <video
+                    src={`${import.meta.env.BASE_URL}videos/review-demo.mp4`}
+                    poster={`${import.meta.env.BASE_URL}videos/review-demo-poster.jpg`}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label="Demo video showing how QuickTap NFC review stands work"
+                    className="w-full h-full object-cover"
+                  >
+                    Your browser does not support embedded video playback.
+                  </video>
+                </div>
+                <div className="flex flex-col gap-1 pt-1">
+                  <span className="font-mono text-[11px] text-primary uppercase">
+                    02 • GOOGLE REVIEW STAND
+                  </span>
+                  <h4 className="font-headline text-headline-sm text-on-surface">
+                    One tap from counter to 5-star review.
+                  </h4>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Customers tap or scan your stand to open Google Reviews,
+                    Instagram, WhatsApp, or payments right at your desk.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCollection('stands')}
+                className="self-start inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-md hover:opacity-90 transition-opacity duration-state-change"
+              >
+                Shop Review Stands
+              </button>
+            </article>
           </div>
         </div>
       </div>

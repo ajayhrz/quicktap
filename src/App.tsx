@@ -1,12 +1,10 @@
+import { useEffect } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { OpportunitySection } from './components/OpportunitySection';
-import { HowItWorksSection } from './components/HowItWorksSection';
+import { FeaturesScrollSection } from './components/FeaturesScrollSection';
 import { ProductCatalogueSection } from './components/ProductCatalogueSection';
-import { BundlesSection } from './components/BundlesSection';
 import { ProcessSection } from './components/ProcessSection';
-import { WhyUsSection } from './components/WhyUsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -17,6 +15,35 @@ import { Toast } from './components/Toast';
 function AppContent() {
   const { route } = useStore();
 
+  useEffect(() => {
+    if (route === 'checkout') return;
+    const sections = Array.from(document.querySelectorAll('main > section'));
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    sections.forEach((sec, index) => {
+      sec.classList.add('reveal-section');
+      if (index === 0) {
+        sec.classList.add('is-visible');
+      } else {
+        observer.observe(sec);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [route]);
+
   return (
     <>
       {route === 'checkout' ? (
@@ -26,12 +53,9 @@ function AppContent() {
           <Header />
           <main className="flex-1">
             <HeroSection />
-            <OpportunitySection />
-            <HowItWorksSection />
+            <FeaturesScrollSection />
             <ProductCatalogueSection />
-            <BundlesSection />
             <ProcessSection />
-            <WhyUsSection />
             <ContactSection />
           </main>
           <Footer />

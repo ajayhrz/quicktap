@@ -19,36 +19,11 @@ export const CHANNELS: SingleChannel[] = [
 ];
 
 export const PRODUCTS: Product[] = [
-  // Business Collection
-  {
-    id: 'single-feature-card',
-    name: 'Single Feature Card',
-    price: 500,
-    description:
-      'Choose one dedicated channel: Google Reviews, Instagram, Facebook, or WhatsApp.',
-    collection: 'business',
-    tag: 'NFC + QR',
-    spec: 'Single Dedicated Channel • NFC + QR',
-    hasChannelPicker: true,
-    accent: 'default',
-  },
-  {
-    id: 'business-hub-card',
-    name: 'Business Hub All-in-One Card',
-    price: 1200,
-    description:
-      'One tap opens your branded business page with Google, Instagram, Facebook & WhatsApp.',
-    collection: 'business',
-    tag: '4-IN-1 BRANDED PAGE',
-    spec: '4-in-1 Branded Page • NFC + QR',
-    accent: 'gold',
-  },
-
   // Visiting Collection
   {
     id: 'classic-pvc',
     name: 'Classic PVC Visiting Card',
-    price: 799,
+    price: 1000,
     description:
       'Custom printed, lightweight, and reusable everyday smart visiting card.',
     collection: 'visiting',
@@ -59,7 +34,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'silver-edition',
     name: 'Silver Edition Metal Card',
-    price: 1500,
+    price: 2000,
     description:
       'Brushed silver-finish metal with personalised laser engraving and backup QR.',
     collection: 'visiting',
@@ -78,58 +53,16 @@ export const PRODUCTS: Product[] = [
     swatchColor: 'bg-champagne-gold',
     accent: 'gold',
   },
-
-  // Countertop Stands & Add-Ons
   {
-    id: 'review-stand',
-    name: 'Review Stand',
-    price: 799,
+    id: 'black-edition',
+    name: 'Black Edition Metal Card',
+    price: 3000,
     description:
-      'One selected channel at the counter for effortless customer reviews.',
-    collection: 'stands',
-    spec: 'Countertop Stand • Single Channel',
-    hasChannelPicker: true,
+      'Matte black metal finish with precision laser engraving and backup QR.',
+    collection: 'visiting',
+    spec: 'Matte Black Metal Finish • Laser Engraved',
+    swatchColor: 'bg-neutral-900 border border-outline',
     accent: 'default',
-  },
-  {
-    id: 'business-hub-stand',
-    name: 'Business Hub Stand',
-    price: 1499,
-    description:
-      'Four channels in one countertop display: Google, Instagram, Facebook & WhatsApp.',
-    collection: 'stands',
-    spec: 'Countertop Stand • 4-in-1 Hub',
-    accent: 'default',
-  },
-  {
-    id: 'nfc-sticker',
-    name: 'NFC Sticker',
-    price: 199,
-    description:
-      'Compact adhesive NFC tag for phone cases, menus, or packaging.',
-    collection: 'stands',
-    spec: 'Adhesive NFC Tag',
-    accent: 'default',
-  },
-  {
-    id: 'black-gold-foil-pvc',
-    name: 'Black & Gold Foil PVC',
-    price: 999,
-    description:
-      'Matte black PVC card finished with metallic gold foil detailing.',
-    collection: 'stands',
-    spec: 'Matte Black PVC • Gold Foil',
-    accent: 'gold',
-  },
-  {
-    id: 'black-metal-card',
-    name: 'Black Metal Card',
-    price: 1999,
-    description:
-      'Anodised obsidian metal card with crisp laser-etched typography.',
-    collection: 'stands',
-    spec: 'Anodised Obsidian Metal • Laser Etched',
-    accent: 'primary',
   },
 ];
 

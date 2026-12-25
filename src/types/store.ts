@@ -1,4 +1,4 @@
-export type CollectionTab = 'business' | 'visiting' | 'stands';
+export type CollectionTab = 'visiting';
 
 export type SingleChannel = 'Google Reviews' | 'Instagram' | 'Facebook' | 'WhatsApp';
 

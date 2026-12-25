@@ -153,7 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [enquiryPreset, setEnquiryPreset] = useState('Single Order');
-  const [activeCollection, setActiveCollection] = useState<CollectionTab>('business');
+  const [activeCollection, setActiveCollection] = useState<CollectionTab>('visiting');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {

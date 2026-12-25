@@ -62,7 +62,7 @@ export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState<number>(1);
   const { showToast, navigate, setActiveCollection } = useStore();
 
-  const openCollection = (tab: 'business' | 'visiting' | 'stands') => {
+  const openCollection = (tab: 'visiting') => {
     setActiveCollection(tab);
     navigate('home', 'products');
   };
@@ -397,7 +397,7 @@ export function HowItWorksSection() {
               </div>
               <button
                 type="button"
-                onClick={() => openCollection('stands')}
+                onClick={() => openCollection('visiting')}
                 className="self-start inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-md hover:opacity-90 transition-opacity duration-state-change"
               >
                 Shop Review Stands

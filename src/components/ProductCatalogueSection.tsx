@@ -1,118 +1,147 @@
-import { useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
-import { CHANNELS, PRODUCTS, formatINR } from '../data/catalog';
+import { useEffect, useRef, useState } from 'react';
+import { Minus, Plus, ShoppingBag } from 'lucide-react';
+import { PRODUCTS, formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
-import type { CollectionTab, Product, SingleChannel } from '../types/store';
+import { MiniCardPreview } from './CardPreview';
+import type { CardFinish, Product } from '../types/store';
 
-const TABS: { id: CollectionTab; label: string; shortLabel: string }[] = [
-  { id: 'business', label: 'Business Collection', shortLabel: 'Business' },
-  { id: 'visiting', label: 'Visiting Collection', shortLabel: 'Visiting' },
-  {
-    id: 'stands',
-    label: 'Countertop Stands & Add-Ons',
-    shortLabel: 'Stands & Add-Ons',
-  },
-];
-
-const BORDER_MAP = {
-  default: 'border-outline-variant',
-  silver: 'border-brushed-silver',
-  gold: 'border-champagne-gold',
-  primary: 'border-primary',
+const FINISH_MAP: Record<string, CardFinish> = {
+  'classic-pvc': 'pvc',
+  'silver-edition': 'silver',
+  'gold-edition': 'gold',
+  'black-edition': 'black-metal',
 };
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product, index }: { product: Product; index: number }) {
   const { addItem } = useStore();
-  const [selectedChannel, setSelectedChannel] =
-    useState<SingleChannel>('Google Reviews');
+  const [qty, setQty] = useState(1);
+  const finish = FINISH_MAP[product.id] ?? 'pvc';
+  const indexLabel = `.0${index + 1}`;
 
   const handleAdd = () => {
-    addItem({
-      id: product.id,
-      name: product.name,
-      spec: product.spec,
-      price: product.price,
-      channel: product.hasChannelPicker ? selectedChannel : undefined,
-    });
+    for (let i = 0; i < qty; i += 1) {
+      addItem({
+        id: product.id,
+        name: product.name,
+        spec: product.spec,
+        price: product.price,
+      });
+    }
   };
 
   return (
     <article
-      className={`h-full rounded-lg bg-surface-container-low border ${
-        BORDER_MAP[product.accent ?? 'default']
-      } p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:border-primary transition-colors duration-state-change`}
+      id={product.id}
+      className="scroll-mt-20 panel-3d rounded-xl bg-surface-container-low/60 p-gutter-lg flex flex-col gap-gutter-lg"
     >
-      <div className="flex flex-col gap-gutter-md">
-        {product.swatchColor && (
-          <div className={`h-2 w-12 rounded-full ${product.swatchColor}`} />
-        )}
-
-        <div className="flex items-start justify-between gap-gutter-md">
-          <div>
-            {product.tag && (
-              <span className="font-mono text-mono-sm text-on-surface-variant uppercase block mb-1">
-                {product.tag}
-              </span>
-            )}
-            <h3 className="font-headline text-headline-sm text-on-surface">
-              {product.name}
-            </h3>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-mono-sm text-primary font-semibold">
+              {indexLabel}
+            </span>
+            <span className="font-mono text-[11px] text-on-surface-variant uppercase tracking-widest">
+              {product.spec}
+            </span>
           </div>
-          <span className="font-headline text-headline-sm text-on-surface tabular-nums shrink-0">
-            {formatINR(product.price)}
-          </span>
+          <h3 className="font-headline text-headline-sm text-on-surface">
+            {product.name}
+          </h3>
+          <p className="font-body text-body-md text-on-surface-variant max-w-lg">
+            {product.description}
+          </p>
         </div>
 
-        <p className="font-body text-body-md text-on-surface-variant">
-          {product.description}
-        </p>
-
-        {product.hasChannelPicker && (
-          <div className="flex flex-col gap-2 pt-1">
-            <span className="font-mono text-[11px] text-on-surface-variant uppercase">
-              Select Channel
+        <div className="flex flex-wrap items-center gap-gutter-md shrink-0">
+          <div className="flex items-center gap-2 rounded-full bg-surface-container px-2 py-1">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-white/10 transition-colors"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <span className="font-mono text-mono-sm text-on-surface w-6 text-center tabular-nums">
+              {qty}
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {CHANNELS.map((ch) => {
-                const active = selectedChannel === ch;
-                return (
-                  <button
-                    key={ch}
-                    type="button"
-                    onClick={() => setSelectedChannel(ch)}
-                    className={`rounded-full px-3 py-1 font-label text-label-md border transition-colors duration-state-change ${
-                      active
-                        ? 'bg-primary/15 border-primary text-primary'
-                        : 'bg-surface border-outline-variant text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    {ch}
-                  </button>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => setQty((q) => q + 1)}
+              className="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-white/10 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
           </div>
-        )}
+          <span className="font-headline text-headline-md text-primary tabular-nums">
+            {formatINR(product.price * qty)}
+          </span>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container text-on-surface px-6 py-2.5 font-label text-label-lg hover:bg-primary hover:text-on-primary active:scale-[0.99] transition-all duration-state-change"
+          >
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+            <span>Add to Cart</span>
+          </button>
+        </div>
       </div>
 
-      <div className="pt-gutter-md border-t border-outline-variant">
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-surface-container text-on-surface border border-outline-variant px-5 py-2.5 font-label text-label-lg hover:bg-primary hover:text-on-primary hover:border-primary active:scale-[0.99] transition-all duration-state-change"
-        >
-          <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-          <span>Add to Cart</span>
-        </button>
+      {/* Front & Back Card Previews */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg pt-gutter-md border-t border-outline-variant/60">
+        <div className="flex flex-col items-center gap-2 animate-fade-up perspective-1000">
+          <span className="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider">
+            Front
+          </span>
+          <div className="card-3d rounded-xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.85)]">
+            <MiniCardPreview side="front" finishOverride={finish} />
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-2 animate-fade-up perspective-1000">
+          <span className="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider">
+            Back
+          </span>
+          <div className="card-3d rounded-xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.85)]">
+            <MiniCardPreview side="back" finishOverride={finish} />
+          </div>
+        </div>
       </div>
     </article>
   );
 }
 
 export function ProductCatalogueSection() {
-  const { activeCollection: activeTab, setActiveCollection: setActiveTab } = useStore();
+  const { activeCollection: activeTab } = useStore();
 
   const items = PRODUCTS.filter((p) => p.collection === activeTab);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const cards = Array.from(
+      listRef.current?.querySelectorAll('article') ?? []
+    );
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    cards.forEach((card) => {
+      card.classList.add('reveal-section');
+      observer.observe(card);
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
@@ -120,7 +149,7 @@ export function ProductCatalogueSection() {
       className="scroll-mt-16 py-section-sm md:py-section-lg border-b border-outline-variant"
     >
       <div className="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl flex flex-col gap-gutter-2xl">
-        <div className="flex flex-col gap-gutter-sm max-w-2xl">
+        <div className="sticky top-16 z-20 bg-surface/90 backdrop-blur-md py-gutter-sm border-b border-outline-variant/40 flex flex-col gap-gutter-sm max-w-2xl">
           <span className="font-mono text-mono-sm text-on-surface-variant uppercase">
             03 / PRODUCT CATALOGUE
           </span>
@@ -130,48 +159,7 @@ export function ProductCatalogueSection() {
         </div>
 
         <div className="flex flex-col gap-gutter-xl">
-          {/* Filterable Pill Tabs */}
-          <div
-            role="tablist"
-            aria-label="Product collections"
-            className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-full bg-surface-container border border-outline-variant self-start"
-          >
-            {TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-full px-4 sm:px-5 py-2 font-label text-label-lg transition-colors duration-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    active
-                      ? 'bg-primary text-on-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.shortLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-
           {/* Tab Panels */}
-          {activeTab === 'business' && (
-            <div className="flex flex-col gap-gutter-lg animate-fade-up">
-              <p className="font-body text-body-md text-on-surface-variant">
-                Cards designed for shops, restaurants, salons, hotels &amp; showrooms.
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-                {items.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </div>
-          )}
-
           {activeTab === 'visiting' && (
             <div className="flex flex-col gap-gutter-lg animate-fade-up">
               <p className="font-body text-body-md text-on-surface-variant">
@@ -179,41 +167,9 @@ export function ProductCatalogueSection() {
                 profile. Three finishes, two sides — Front: Monogram • Back:
                 Contact + QR.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-                {items.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'stands' && (
-            <div className="flex flex-col gap-gutter-lg animate-fade-up">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md">
-                <div className="lg:col-span-5">
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/image_3.png`}
-                    alt="Sleek NFC countertop review stands on a stone reception counter"
-                    className="w-full h-48 sm:h-52 object-cover rounded-md"
-                  />
-                </div>
-                <div className="lg:col-span-7 flex flex-col gap-gutter-xs px-gutter-sm">
-                  <span className="font-mono text-mono-sm text-primary uppercase">
-                    RECEPTION &amp; COUNTERTOP HARDWARE
-                  </span>
-                  <h3 className="font-headline text-headline-sm text-on-surface">
-                    Always-on customer touchpoints.
-                  </h3>
-                  <p className="font-body text-body-md text-on-surface-variant">
-                    Built for checkout counters, reception desks, and restaurant
-                    tables with instant tap and QR access.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-                {items.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+              <div ref={listRef} className="flex flex-col gap-gutter-lg">
+                {items.map((product, idx) => (
+                  <ProductCard key={product.id} product={product} index={idx} />
                 ))}
               </div>
             </div>

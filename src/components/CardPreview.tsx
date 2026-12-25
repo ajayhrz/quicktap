@@ -42,6 +42,7 @@ import type {
   CardTemplate,
   CustomisationDetails,
   ElementTransform,
+  CardFinish,
 } from '../types/store';
 
 /** Always derives the two-letter monogram from the Full Name (first two words). */
@@ -377,7 +378,7 @@ function CardCanvasContent({
   };
 
   const isDarkFoil =
-    (finish.id === 'black-metal' || finish.id === 'pvc') &&
+    finish.id === 'black-metal' &&
     (!effectiveAccent || effectiveAccent === '#D4AF37' || effectiveAccent === '#D4B26A');
 
   const centerRoleText = displayRole || 'FOUNDER & PARTNER';
@@ -697,8 +698,17 @@ function CardCanvasContent({
 }
 
 /** Compact live preview used inside the Cart Drawer — scaled faithfully from canonical 440px width */
-export function MiniCardPreview({ side = 'front' }: { side?: CardSide }) {
+export function MiniCardPreview({
+  side = 'front',
+  finishOverride,
+}: {
+  side?: CardSide;
+  finishOverride?: CardFinish;
+}) {
   const { customisation } = useStore();
+  const effectiveCustomisation = finishOverride
+    ? { ...customisation, previewFinish: finishOverride, accentColor: '' }
+    : customisation;
   const CANONICAL_W = 440;
   const CANONICAL_H = Math.round(CANONICAL_W / 1.586);
   const DISPLAY_W = 286;
@@ -720,7 +730,7 @@ export function MiniCardPreview({ side = 'front' }: { side?: CardSide }) {
       >
         <CardCanvasContent
           side={side}
-          customisation={customisation}
+          customisation={effectiveCustomisation}
           interactive={false}
           selectedId={null}
         />

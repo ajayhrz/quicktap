@@ -9,7 +9,7 @@ export function ProcessSection() {
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveIndex((i) => (i + 1) % total);
-    }, 3000);
+    }, 2000);
     return () => clearInterval(timer);
   }, [activeIndex, total]);
 

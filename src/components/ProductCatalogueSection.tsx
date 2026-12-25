@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Minus, Plus, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { PRODUCTS, formatINR } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { MiniCardPreview } from './CardPreview';
@@ -112,69 +112,75 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 }
 
 export function ProductCatalogueSection() {
-  const { activeCollection: activeTab } = useStore();
+  const { activeCollection: activeTab, customisation, updateCustomisation } =
+    useStore();
 
   const items = PRODUCTS.filter((p) => p.collection === activeTab);
-  const listRef = useRef<HTMLDivElement | null>(null);
+  const currentIndex = Math.max(
+    0,
+    items.findIndex((p) => FINISH_MAP[p.id] === customisation.previewFinish)
+  );
+  const currentProduct = items[currentIndex] ?? items[0];
+
+  const selectIndex = (idx: number) => {
+    const target = items[(idx + items.length) % items.length];
+    if (target && FINISH_MAP[target.id]) {
+      updateCustomisation('previewFinish', FINISH_MAP[target.id]);
+    }
+  };
 
   useEffect(() => {
-    const cards = Array.from(
-      listRef.current?.querySelectorAll('article') ?? []
-    );
-    if (!cards.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    cards.forEach((card) => {
-      card.classList.add('reveal-section');
-      observer.observe(card);
-    });
-
-    return () => observer.disconnect();
-  }, []);
+    if (items.length <= 1) return;
+    const timer = setInterval(() => {
+      selectIndex(currentIndex + 1);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [currentIndex, items.length]);
 
   return (
     <section
       id="products"
       className="scroll-mt-16 py-section-sm md:py-section-lg border-b border-outline-variant"
     >
-      <div className="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl flex flex-col gap-gutter-2xl">
-        <div className="sticky top-16 z-20 bg-surface/90 backdrop-blur-md py-gutter-sm border-b border-outline-variant/40 flex flex-col gap-gutter-sm max-w-2xl">
-          <span className="font-mono text-mono-sm text-on-surface-variant uppercase">
-            03 / PRODUCT CATALOGUE
-          </span>
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Precision hardware for every counter and pocket.
-          </h2>
+      <div className="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl flex flex-col gap-gutter-xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-sm max-w-2xl">
+            <span className="font-mono text-mono-sm text-on-surface-variant uppercase">
+              03 / PRODUCT CATALOGUE
+            </span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Precision hardware for every counter and pocket.
+            </h2>
+          </div>
+
+          <div className="glass-panel rounded-full px-2.5 py-1.5 flex items-center gap-2 border border-champagne-gold/30 self-start md:self-auto">
+            <button
+              type="button"
+              onClick={() => selectIndex(currentIndex - 1)}
+              aria-label="Previous card"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface hover:bg-white/10 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="font-mono text-mono-sm text-primary px-2">
+              0{currentIndex + 1} / 0{items.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => selectIndex(currentIndex + 1)}
+              aria-label="Next card"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface hover:bg-white/10 transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-gutter-xl">
-          {/* Tab Panels */}
-          {activeTab === 'visiting' && (
-            <div className="flex flex-col gap-gutter-lg animate-fade-up">
-              <p className="font-body text-body-md text-on-surface-variant">
-                Personalised smart visiting cards with a digital professional
-                profile. Three finishes, two sides — Front: Monogram • Back:
-                Contact + QR.
-              </p>
-              <div ref={listRef} className="flex flex-col gap-gutter-lg">
-                {items.map((product, idx) => (
-                  <ProductCard key={product.id} product={product} index={idx} />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        {currentProduct && (
+          <div key={currentProduct.id} className="animate-fade-up">
+            <ProductCard product={currentProduct} index={currentIndex} />
+          </div>
+        )}
       </div>
     </section>
   );

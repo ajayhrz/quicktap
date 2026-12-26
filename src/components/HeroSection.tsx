@@ -63,13 +63,13 @@ export function HeroSection() {
               IDENTITY, MADE PRECISE
             </span>
 
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance leading-[1.02]">
+            <h1 className="font-display font-bold text-display-lg-mobile md:text-display-lg text-on-surface text-balance leading-[1.02]">
               <span className="text-gold-foil">QuickTap</span> — Smart NFC Visiting Cards &amp; Digital Business Solutions.
             </h1>
 
-            <p className="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
-              One tap. Infinite possibilities. Smart visiting cards and digital
-              business solutions designed for modern businesses and professionals.
+            <p className="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
+              One tap, infinite possibilities—designed for modern businesses and
+              professionals.
             </p>
           </div>
 

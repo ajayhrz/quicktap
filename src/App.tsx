@@ -7,7 +7,6 @@ import { ProductCatalogueSection } from './components/ProductCatalogueSection';
 import { ProcessSection } from './components/ProcessSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { CartDrawer } from './components/CartDrawer';
 import { CheckoutPage } from './components/CheckoutPage';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Toast } from './components/Toast';
@@ -62,7 +61,6 @@ function AppContent() {
         </div>
       )}
 
-      <CartDrawer />
       <FloatingWhatsApp />
       <Toast />
     </>

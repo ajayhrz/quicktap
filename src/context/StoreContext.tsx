@@ -29,14 +29,14 @@ import type {
 } from '../types/store';
 
 const CART_KEY = 'quicktap_cart_v1';
-const CUSTOM_KEY = 'quicktap_custom_v6';
+const CUSTOM_KEY = 'quicktap_custom_v7';
 
 const DEFAULT_CUSTOMISATION: CustomisationDetails = {
-  fullName: '',
+  fullName: 'Abhishek',
   businessName: '',
   role: '',
   phone: '',
-  email: '',
+  email: 'abhi@gmail.com',
   city: 'Soyepur Pandeypur,\nVaranasi 221002',
   links: '',
   previewFinish: 'black-metal',

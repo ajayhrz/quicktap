@@ -11,7 +11,7 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
-  const { totalItems, openDrawer, navigate } = useStore();
+  const { totalItems, navigate } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleNav = (sectionId: string) => {
@@ -54,24 +54,11 @@ export function Header() {
         <div className="flex items-center gap-gutter-sm shrink-0">
           <button
             type="button"
-            onClick={openDrawer}
-            aria-label={`Open shopping cart${totalItems > 0 ? `, ${totalItems} items` : ''}`}
-            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-surface-variant hover:border-outline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={() => navigate('checkout')}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-lg transition-all duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-            {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary font-mono text-[11px] font-semibold tabular-nums">
-                {totalItems}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('checkout')}
-            className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-5 py-2 font-label text-label-lg transition-all duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-          >
-            Order Now
+            <span>Cart ({totalItems})</span>
           </button>
 
           <button

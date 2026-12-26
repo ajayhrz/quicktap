@@ -242,14 +242,6 @@ export function CheckoutPage() {
                   </h2>
                 </div>
 
-                {/* Live Card Preview & Interactive Design Studio */}
-                <div
-                  id="card-design-studio"
-                  className="scroll-mt-20 rounded-lg bg-surface-variant/60 border border-outline-variant p-gutter-md sm:p-gutter-lg"
-                >
-                  <CardPreview />
-                </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                   <label className="flex flex-col gap-1.5">
                     <span className="font-label text-label-md text-on-surface">
@@ -390,6 +382,14 @@ export function CheckoutPage() {
                     className={inputClass}
                   />
                 </label>
+
+                {/* Live Card Preview & Interactive Design Studio */}
+                <div
+                  id="card-design-studio"
+                  className="scroll-mt-20 rounded-lg bg-surface-variant/60 border border-outline-variant p-gutter-md sm:p-gutter-lg"
+                >
+                  <CardPreview />
+                </div>
               </section>
             </div>
 
@@ -467,7 +467,7 @@ export function CheckoutPage() {
                   </button>
                 </div>
                 <p className="font-mono text-[11px] text-on-surface-variant text-center">
-                  Sends to +{BRAND.whatsappNumber} &amp; {BRAND.email}
+                  Order details will be sent via WhatsApp &amp; Email
                 </p>
                 {submittedLinks && (
                   <div className="rounded-md bg-surface border border-success/40 p-3 flex flex-col gap-1.5">
@@ -522,7 +522,7 @@ export function CheckoutPage() {
       <footer className="border-t border-outline-variant bg-surface-container-low px-gutter-lg md:px-gutter-xl pt-gutter-lg pb-24">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
           <p className="font-body text-body-sm text-on-surface-variant">
-            {BRAND.name} • Founded by {BRAND.founder}, Varanasi, Uttar Pradesh.
+            {BRAND.name}
             Metal finishes do not imply precious-metal content.
           </p>
           <span className="font-mono text-mono-sm text-on-surface-variant">

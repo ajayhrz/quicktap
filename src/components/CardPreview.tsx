@@ -940,7 +940,7 @@ export function CardPreview() {
       </div>
 
       {/* Live Interactive Card Canvas (sticky so it stays visible while customizing) */}
-      <div className="sticky top-16 z-30 bg-surface/95 backdrop-blur-md py-3 rounded-xl perspective-1000 flex flex-col gap-2">
+      <div className="lg:sticky lg:top-20 z-30 bg-surface/95 backdrop-blur-md py-3 rounded-xl perspective-1000 flex flex-col gap-2">
         <div
           ref={canvasRef}
           onPointerMove={handleCanvasPointerMove}

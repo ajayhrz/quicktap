@@ -1,12 +1,11 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
   Copy,
-  Mail,
-  MessageCircle,
   Minus,
   Nfc,
+  Pencil,
   Plus,
   Send,
   ShieldCheck,
@@ -20,6 +19,69 @@ import { useStore } from '../context/StoreContext';
 import { CardPreview } from './CardPreview';
 
 export function CheckoutPage() {
+  const [selectedCardIdx, setSelectedCardIdx] = useState(0);
+  const [customiseMode, setCustomiseMode] = useState<'same' | 'different'>('different');
+  const [perCardDetails, setPerCardDetails] = useState<
+    Record<
+      string,
+      {
+        fullName: string;
+        role: string;
+        businessName: string;
+        phone: string;
+        email: string;
+        links: string;
+      }
+    >
+  >({});
+
+  const FINISH_BY_ID: Record<string, 'pvc' | 'silver' | 'gold' | 'black-metal'> = {
+    'classic-pvc': 'pvc',
+    'silver-edition': 'silver',
+    'gold-edition': 'gold',
+    'black-edition': 'black-metal',
+  };
+
+  const handleSelectCardToCustomize = (idx: number) => {
+    const currentItem = cart[selectedCardIdx];
+    if (currentItem) {
+      const currentKey = `${currentItem.id}::${currentItem.channel ?? ''}`;
+      setPerCardDetails((prev) => ({
+        ...prev,
+        [currentKey]: {
+          fullName: customisation.fullName,
+          role: customisation.role,
+          businessName: customisation.businessName,
+          phone: customisation.phone,
+          email: customisation.email,
+          links: customisation.links,
+        },
+      }));
+    }
+
+    setSelectedCardIdx(idx);
+    const nextItem = cart[idx];
+    if (!nextItem) return;
+
+    const finish = FINISH_BY_ID[nextItem.id];
+    if (finish) {
+      updateCustomisation('previewFinish', finish);
+    }
+
+    const nextKey = `${nextItem.id}::${nextItem.channel ?? ''}`;
+    const saved = perCardDetails[nextKey];
+    if (saved) {
+      updateCustomisation('fullName', saved.fullName);
+      updateCustomisation('role', saved.role);
+      updateCustomisation('businessName', saved.businessName);
+      updateCustomisation('phone', saved.phone);
+      updateCustomisation('email', saved.email);
+      updateCustomisation('links', saved.links);
+    } else if (nextItem.channel) {
+      updateCustomisation('fullName', nextItem.channel);
+    }
+  };
+
   const {
     navigate,
     cart,
@@ -30,11 +92,25 @@ export function CheckoutPage() {
     removeItem,
     customisation,
     updateCustomisation,
-    submitViaWhatsApp,
-    submitViaEmail,
     submitOrderBoth,
     copyOrderSummary,
   } = useStore();
+
+  useEffect(() => {
+    const activeItem = cart[selectedCardIdx] ?? cart[0];
+    if (!activeItem) return;
+    const finish = FINISH_BY_ID[activeItem.id];
+    if (finish) {
+      if (customisation.previewFinish !== finish) {
+        updateCustomisation('previewFinish', finish);
+      }
+      const defaultInk =
+        finish === 'silver' || finish === 'gold' ? '#111114' : '';
+      if (customisation.accentOverride !== defaultInk) {
+        updateCustomisation('accentOverride', defaultInk);
+      }
+    }
+  }, [cart, selectedCardIdx]);
 
   const [submittedLinks, setSubmittedLinks] = useState<{
     waUrl: string;
@@ -124,6 +200,20 @@ export function CheckoutPage() {
               Review your selected NFC cards, add engraving or encode links, and
               confirm via WhatsApp or Email.
             </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+              <div className="rounded-lg bg-surface-container-low border border-outline-variant/60 px-3 py-2 text-body-sm text-on-surface-variant">
+                <span className="font-mono text-primary mr-1.5">1.</span>Pick your card
+              </div>
+              <div className="rounded-lg bg-surface-container-low border border-outline-variant/60 px-3 py-2 text-body-sm text-on-surface-variant">
+                <span className="font-mono text-primary mr-1.5">2.</span>Enter your details
+              </div>
+              <div className="rounded-lg bg-surface-container-low border border-outline-variant/60 px-3 py-2 text-body-sm text-on-surface-variant">
+                <span className="font-mono text-primary mr-1.5">3.</span>Customize design
+              </div>
+              <div className="rounded-lg bg-surface-container-low border border-outline-variant/60 px-3 py-2 text-body-sm text-on-surface-variant">
+                <span className="font-mono text-primary mr-1.5">4.</span>Submit on WhatsApp
+              </div>
+            </div>
           </div>
 
           {/* Two-Column Checkout Grid */}
@@ -148,7 +238,7 @@ export function CheckoutPage() {
                       hardware.
                     </p>
                   ) : (
-                    cart.map((item) => (
+                    cart.map((item, idx) => (
                       <div
                         key={`${item.id}-${item.channel ?? 'std'}`}
                         className="rounded-md bg-surface border border-outline-variant p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"
@@ -192,7 +282,30 @@ export function CheckoutPage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => removeItem(item.id, item.channel)}
+                              onClick={() => {
+                                handleSelectCardToCustomize(idx);
+                                document
+                                  .getElementById('personalisation-section')
+                                  ?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              aria-label={`Edit ${item.name}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-outline-variant px-2.5 py-1 font-label text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors"
+                            >
+                              <Pencil className="w-3 h-3" aria-hidden="true" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const key = `${item.id}::${item.channel ?? ''}`;
+                                setPerCardDetails((prev) => {
+                                  const next = { ...prev };
+                                  delete next[key];
+                                  return next;
+                                });
+                                removeItem(item.id, item.channel);
+                                setSelectedCardIdx(0);
+                              }}
                               aria-label={`Remove ${item.name}`}
                               className="w-7 h-7 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:text-error transition-colors"
                             >
@@ -231,8 +344,12 @@ export function CheckoutPage() {
                 </div>
               </section>
 
-              {/* Step 02: Personalisation */}
-              <section className="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+              {/* Step 02: Personalisation (only shown when at least 1 card is in cart) */}
+              {cart.length > 0 && (
+                <section
+                  id="personalisation-section"
+                  className="scroll-mt-20 rounded-lg bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg"
+                >
                 <div className="border-b border-outline-variant pb-gutter-sm flex flex-col gap-1">
                   <span className="font-mono text-mono-sm text-primary uppercase">
                     STEP 02 • PERSONALISATION
@@ -241,6 +358,63 @@ export function CheckoutPage() {
                     Card Customisation &amp; Delivery
                   </h2>
                 </div>
+
+                {cart.length > 1 && (
+                  <div className="flex flex-col gap-3 rounded-lg bg-surface-container p-3 border border-outline-variant">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-primary uppercase tracking-wider">
+                        Card Details Mode ({totalItems} {totalItems === 1 ? 'Card' : 'Cards'} in Cart)
+                      </span>
+                      <div className="inline-flex rounded-full bg-surface border border-outline-variant p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setCustomiseMode('same')}
+                          className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                            customiseMode === 'same'
+                              ? 'bg-primary text-on-primary'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          Same Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCustomiseMode('different')}
+                          className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${
+                            customiseMode === 'different'
+                              ? 'bg-primary text-on-primary'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          Different Details
+                        </button>
+                      </div>
+                    </div>
+
+                    {customiseMode === 'different' && (
+                      <div className="flex flex-wrap gap-2 pt-1 border-t border-outline-variant/50">
+                        {cart.map((item, idx) => {
+                          const active = idx === selectedCardIdx;
+                          return (
+                            <button
+                              key={`${item.id}::${item.channel ?? ''}::${idx}`}
+                              type="button"
+                              onClick={() => handleSelectCardToCustomize(idx)}
+                              className={`rounded-full px-3.5 py-1.5 font-label text-label-md border transition-colors ${
+                                active
+                                  ? 'bg-primary text-on-primary border-primary'
+                                  : 'bg-surface border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-outline'
+                              }`}
+                            >
+                              {idx + 1}. {item.name}
+                              {item.channel ? ` (${item.channel})` : ''}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                   <label className="flex flex-col gap-1.5">
@@ -391,6 +565,7 @@ export function CheckoutPage() {
                   <CardPreview />
                 </div>
               </section>
+              )}
             </div>
 
             {/* Right Column: Sticky Order Summary */}
@@ -446,26 +621,8 @@ export function CheckoutPage() {
                   className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-3.5 font-label text-label-lg hover:opacity-90 active:scale-[0.99] transition-all duration-state-change"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>Submit Order (WhatsApp &amp; Email)</span>
+                  <span>Submit Order</span>
                 </button>
-                <div className="grid grid-cols-2 gap-gutter-sm">
-                  <button
-                    type="button"
-                    onClick={submitViaWhatsApp}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 font-label text-label-md hover:border-primary transition-colors duration-state-change"
-                  >
-                    <MessageCircle className="w-4 h-4 text-primary" aria-hidden="true" />
-                    <span>WhatsApp Only</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={submitViaEmail}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 font-label text-label-md hover:border-primary transition-colors duration-state-change"
-                  >
-                    <Mail className="w-4 h-4 text-primary" aria-hidden="true" />
-                    <span>Email Only</span>
-                  </button>
-                </div>
                 <p className="font-mono text-[11px] text-on-surface-variant text-center">
                   Order details will be sent via WhatsApp &amp; Email
                 </p>

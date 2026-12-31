@@ -24,11 +24,14 @@ export function ProcessSection() {
   };
 
   return (
-    <section className="py-section-sm md:py-section-lg border-b border-outline-variant overflow-hidden">
+    <section
+      id="process"
+      className="scroll-mt-16 py-section-sm md:py-section-lg border-b border-outline-variant overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl flex flex-col gap-gutter-xl">
         <div className="flex flex-col items-center text-center gap-gutter-xs max-w-2xl mx-auto">
           <span className="font-mono text-mono-sm text-primary uppercase tracking-wider">
-            05 / ORDERING PROCESS
+            04 / ORDERING PROCESS
           </span>
           <h2 className="font-headline text-headline-lg text-on-surface">
             From idea to tap in five steps.

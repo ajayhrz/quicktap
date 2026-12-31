@@ -3,10 +3,9 @@ import { Menu, Nfc, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 const NAV_LINKS = [
+  { id: 'features', label: 'Features' },
   { id: 'products', label: 'Products' },
-  { id: 'bundles', label: 'Bundles' },
-  { id: 'how-it-works', label: 'How It Works' },
-  { id: 'why-us', label: 'Why Us' },
+  { id: 'process', label: 'Process' },
   { id: 'contact', label: 'Contact' },
 ];
 

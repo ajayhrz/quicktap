@@ -114,7 +114,7 @@ export function ProductCatalogueSection() {
                   opacity,
                   zIndex,
                 }}
-                className={`absolute w-[310px] sm:w-[660px] rounded-2xl p-gutter-lg flex flex-col gap-gutter-md cursor-pointer transition-all duration-500 ease-out glass-panel ${
+                className={`absolute w-[310px] sm:w-[660px] overflow-hidden rounded-2xl p-gutter-lg flex flex-col gap-gutter-md cursor-pointer transition-all duration-500 ease-out glass-panel ${
                   isCenter
                     ? 'border-champagne-gold/70 shadow-[0_24px_60px_-12px_rgba(212,178,106,0.28)]'
                     : 'border-white/10 hover:border-champagne-gold/40'
